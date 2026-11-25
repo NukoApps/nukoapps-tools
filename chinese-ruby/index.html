@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>中国語に注音・ピンインを振る無料ツール｜台灣華語 注音リーダー</title>
+<meta name="description" content="中国語（繁体字・簡体字）のテキストを貼り付けるだけで、注音（ボポモフォ）とピンインを自動で振って読み上げる無料のWebツール。台湾華語と普通話の読みの違い、多音字、一・不の変調にも対応。">
+<link rel="canonical" href="https://tools.nukoapps.fyi/chinese-ruby/">
+<link rel="icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="中国語に注音・ピンインを振る無料ツール｜台灣華語 注音リーダー">
+<meta property="og:description" content="貼り付けるだけで注音とピンイン。台湾華語の読みと読み上げに対応した学習用ツール。">
+<meta property="og:url" content="https://tools.nukoapps.fyi/chinese-ruby/">
+<meta property="og:image" content="https://tools.nukoapps.fyi/chinese-ruby/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#f5f7f6; --paper:#ffffff; --ink:#18211e; --muted:#5d6b66; --line:#dfe6e3;
+  --jade:#0e6f62; --jade-soft:#e2f0ec; --mark:#fff1b8; --mark-ink:#18211e; --chip:#eef3f1;
+  --t1:#1f5fa8; --t2:#1d7a3a; --t3:#a35a00; --t4:#b3261e; --t5:#6b7772;
+  --f-zh:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --f-zhs:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-ja:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-py:"Source Sans 3","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --zh-size:23px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121816; --paper:#19211e; --ink:#e6ece9; --muted:#9aa9a3; --line:#2a3531;
+  --jade:#5cc4b1; --jade-soft:#1d332e; --mark:#4a4220; --mark-ink:#fff6d5; --chip:#222c29;
+  --t1:#7fb2ee; --t2:#74cf8f; --t3:#f0b45c; --t4:#f08c84; --t5:#9aa9a3; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-ja);font-size:15px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:10px 8px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand b{font-family:var(--f-zh);font-size:17px;letter-spacing:.04em}
+.brand span{color:var(--muted);font-size:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--chip)}
+.seg button{border:0;background:transparent;padding:4px 9px;font-size:12.5px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--jade);font-weight:700}
+.play{border:0;background:var(--jade);color:var(--paper);border-radius:8px;padding:5px 12px;font-size:13px;font-weight:700}
+.play:disabled{opacity:.5;cursor:default}
+.ghost{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:4px 10px;font-size:12.5px}
+.ghost[aria-pressed="true"]{border-color:var(--jade);color:var(--jade);background:var(--jade-soft)}
+.vol{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:2px 8px;background:var(--paper);font-size:12.5px}
+.vol input{width:96px;accent-color:var(--jade)}
+.vol output{font-family:var(--f-py);font-variant-numeric:tabular-nums;min-width:2.6em;text-align:right;color:var(--muted)}
+.vsel{border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:12.5px;padding:4px 6px;max-width:15em}
+
+main .wrap{padding-block:16px 60px}
+.editor{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.editor textarea{width:100%;min-height:96px;resize:vertical;border:0;background:transparent;color:var(--ink);font-family:var(--f-zh);font-size:18px;line-height:1.7;padding:0;outline:none}
+.editor .opts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-top:1px solid var(--line);padding-top:8px;margin-top:4px;font-size:12.5px;color:var(--muted)}
+.editor label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.editor input[type=checkbox]{accent-color:var(--jade)}
+.editor .sp{flex:1}
+.status{font-size:12px;color:var(--muted);min-height:1.2em;margin:4px 0 6px}
+
+.sect{display:flex;align-items:center;gap:10px;margin:14px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.sect h2{margin:0;font-family:var(--f-zh);font-size:18px}
+.sect .trk{font-family:var(--f-py);font-size:12px;color:var(--muted)}
+.list{display:flex;flex-direction:column}
+.turn{display:grid;grid-template-columns:2.2em 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.idx{font-family:var(--f-py);font-size:12px;color:var(--muted);padding-top:8px;font-variant-numeric:tabular-nums}
+.lines{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ln{border-radius:6px;padding:3px 6px;margin:0 -6px;cursor:pointer;transition:background .15s}
+.ln:hover{background:var(--chip)}
+.ln.on{background:var(--mark);color:var(--mark-ink)}
+.zh{font-family:var(--f-zh);font-size:var(--zh-size);line-height:1.75;letter-spacing:.02em}
+.zh.s{font-family:var(--f-zhs)}
+.py{font-family:var(--f-py);font-size:15px;color:var(--muted);line-height:1.45}
+.ln.on .py{color:var(--mark-ink);opacity:.8}
+/* 漢字の右に縦の注音（台湾の教科書式） */
+.zh.zv{line-height:1.5;display:flex;flex-wrap:wrap;align-items:center;row-gap:4px}
+.zc{display:inline-flex;align-items:center;min-height:1.7em;border-radius:4px}
+.zc .h{display:inline-block}
+.zc .v{display:inline-flex;align-items:center;margin-left:.04em;margin-right:.12em;min-width:.7em;font-family:var(--f-zhs);font-weight:400;color:var(--ink);opacity:.78}
+.zc .col{display:flex;flex-direction:column;align-items:center;font-size:.44em;line-height:1}
+.zc .col .nt{line-height:.6}
+.zc .tn{font-size:.44em;margin-left:.05em;align-self:center}
+.zc.p{margin-right:.05em}
+.zh:not(.zv) .zc{min-height:0}
+.ln.on .zc .v{color:var(--mark-ink)}
+.zc.fixed .h{text-decoration:underline dotted var(--jade);text-underline-offset:.18em}
+.tonecolor .zc.t1 .h{color:var(--t1)} .tonecolor .zc.t2 .h{color:var(--t2)}
+.tonecolor .zc.t3 .h{color:var(--t3)} .tonecolor .zc.t4 .h{color:var(--t4)}
+.tonecolor .zc.t5 .h{color:var(--t5)}
+.editing .ln{cursor:default}
+.editing .ln:hover{background:none}
+.editing .zc:not(.p){cursor:pointer;outline:1px dashed var(--line);outline-offset:-1px;margin:1px}
+.editing .zc:not(.p):hover{background:var(--jade-soft)}
+.empty{color:var(--muted);font-size:13px;padding:18px 0}
+
+#pop{position:absolute;z-index:20;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);min-width:170px}
+#pop .ttl{font-family:var(--f-zh);font-size:30px;text-align:center;line-height:1.2}
+#pop .cands{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}
+#pop .cands button{border:1px solid var(--line);background:var(--chip);border-radius:8px;padding:3px 9px;font-family:var(--f-py);font-size:14px;line-height:1.3}
+#pop .cands button small{display:block;font-family:var(--f-zhs);font-size:12px;color:var(--muted)}
+#pop .cands button.on{border-color:var(--jade);background:var(--jade-soft);color:var(--jade)}
+#pop .row{justify-content:center}
+
+.foot{margin-top:28px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.foot a{color:inherit}
+.brand a{color:inherit;text-decoration:none}
+.brand .by{margin-left:auto;font-size:12px;color:var(--muted)}
+.brand .by a{color:var(--jade)}
+/* 解説 */
+.guide{margin-top:44px;font-size:15px;line-height:1.85}
+.guide h2{font-family:var(--f-ja);font-size:21px;margin:40px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.guide h3{font-size:16px;margin:22px 0 6px;color:var(--jade)}
+.guide p,.guide li{margin:6px 0}
+.guide .zh-ex{font-family:var(--f-zh);font-size:17px}
+.guide table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px;background:var(--paper)}
+.guide th,.guide td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.guide th{background:var(--chip)}
+.guide .note{font-size:13px;color:var(--muted)}
+.app-box{display:flex;gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0}
+.app-box img{width:56px;height:56px;border-radius:12px;flex:none}
+.site-foot{margin:48px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px}
+.site-foot a{color:inherit}
+@media (max-width:520px){
+  :root{--zh-size:21px}
+  header.top{position:static}
+  .brand span{display:none}
+  .vol input{width:70px}
+  .turn{grid-template-columns:1.6em 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b><a href="./">台灣華語 注音リーダー</a></b><span>テキストを入れると注音・拼音つきで表示して読み上げ</span><span class="by"><a href="../">NukoApps Tools</a></span></div>
+    <div class="row">
+      <button class="play" id="playAll">▶ 通して再生</button>
+      <button class="ghost" id="loopBtn" aria-pressed="false" title="タップした文を繰り返す">1文リピート</button>
+      <div class="seg" id="rateSeg" role="group" aria-label="速度">
+        <button data-v="0.6">0.6×</button><button data-v="0.8">0.8×</button><button data-v="1">1×</button><button data-v="1.2">1.2×</button>
+      </div>
+      <label class="vol" for="volRange">音量 <input type="range" id="volRange" min="0" max="100" step="5" value="100"><output id="volOut">100%</output></label>
+    </div>
+    <div class="row">
+      <div class="seg" id="phonSeg" role="group" aria-label="発音表記">
+        <button data-v="zy">注音</button><button data-v="py">拼音</button><button data-v="both">両方</button><button data-v="none">なし</button>
+      </div>
+      <div class="seg" id="hanSeg" role="group" aria-label="漢字">
+        <button data-v="t">繁體</button><button data-v="s">簡体</button>
+      </div>
+      <button class="ghost" id="toneBtn" aria-pressed="false" title="漢字を声調ごとに色分け">声調色</button>
+      <button class="ghost" id="editBtn" aria-pressed="false" title="漢字をタップして読みを選び直す">読みを直す</button>
+      <select class="vsel" id="voice" aria-label="音声"></select>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="editor">
+      <textarea id="input" spellcheck="false" placeholder="ここに繁體中文を入力（貼り付け）してください"></textarea>
+      <div class="opts">
+        <label><input type="checkbox" id="optTw"> 台湾式の読み</label>
+        <label><input type="checkbox" id="optSandhi"> 一・不の変調</label>
+        <span class="sp"></span>
+        <button class="ghost" id="clearBtn">クリア</button>
+        <button class="ghost" id="shareBtn">リンクをコピー</button>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
+    <div id="content"></div>
+    <div class="foot">
+      <div>文をタップするとその文を読み上げます。「読みを直す」をオンにすると、漢字をタップして多音字の読みを選び直せます（直した字には点線が付きます）。</div>
+      <div>「台湾式の読み」は、期（qí）・企（qì）・研究（jiù）・垃圾（lèsè）など台湾の標準音に寄せ、東西・漂亮のような軽声も本来の声調で表示します。</div>
+      <div>拼音・注音は <a href="https://github.com/zh-lx/pinyin-pro" target="_blank" rel="noopener">pinyin-pro</a> による自動変換、簡体字は <a href="https://github.com/nk2028/opencc-js" target="_blank" rel="noopener">opencc-js</a>、読み上げはブラウザ内蔵の音声（Web Speech API）です。音声の発音は表示した読みとは独立して端末側が決めます。</div>
+    </div>
+
+    <article class="guide">
+      <h2>使い方</h2>
+      <ol>
+        <li>上の欄に中国語のテキストを入力するか貼り付けます。繁体字でも簡体字でもかまいません。</li>
+        <li>すぐ下に、漢字ごとに注音とピンインが付いた本文が表示されます。上部のボタンで「注音」「拼音」「両方」「なし」を切り替えられます。</li>
+        <li>文をタップすると、その文をブラウザの音声で読み上げます。「通して再生」で全文、「1文リピート」で同じ文を繰り返し再生できます。速度は0.6倍〜1.2倍です。</li>
+        <li>読みがおかしい字があれば「読みを直す」をオンにして、その字をタップすると別の読みを選べます。</li>
+        <li>「リンクをコピー」で、本文入りのURLを作れます。先生や友だちに同じ文を送りたいときに便利です。</li>
+      </ol>
+      <p class="note">入力したテキストはお使いのブラウザの中だけで処理され、サーバーには送られません（「リンクをコピー」で作ったURLを自分で共有した場合を除く）。</p>
+
+      <h2>注音（ボポモフォ）とは</h2>
+      <p>注音符号（注音符號、ちゅういんふごう）は、台湾で中国語の発音を表すのに使われている記号です。最初の4文字「ㄅㄆㄇㄈ」の読みから「ボポモフォ」とも呼ばれます。台湾の小学校では漢字より先に注音を習い、教科書や子ども向けの本では漢字の右側に縦書きで添えられます。このツールの注音表示も、その教科書の形に合わせています。</p>
+      <p>注音は37の記号と声調記号からできています。たとえば「中文」は <span class="zh-ex">ㄓㄨㄥ ㄨㄣˊ</span>、「謝謝」は <span class="zh-ex">ㄒㄧㄝˋ ˙ㄒㄧㄝ</span> と書きます。第1声には記号を付けず、第2声は「ˊ」、第3声は「ˇ」、第4声は「ˋ」、軽声は頭に「˙」を付けます。</p>
+
+      <h2>ピンインとの違い</h2>
+      <p>ピンイン（拼音）は、中国語の発音をローマ字で表す方式で、中国大陸の学校や多くの教材で使われています。声調は母音の上の記号（ā á ǎ à）で表します。注音とピンインは同じ発音を別の文字で書いているだけなので、1対1で置き換えられます。</p>
+      <table>
+        <tr><th>漢字</th><th>注音</th><th>ピンイン</th></tr>
+        <tr><td class="zh-ex">你好</td><td class="zh-ex">ㄋㄧˇ ㄏㄠˇ</td><td>nǐ hǎo</td></tr>
+        <tr><td class="zh-ex">台灣</td><td class="zh-ex">ㄊㄞˊ ㄨㄢ</td><td>Táiwān</td></tr>
+        <tr><td class="zh-ex">學生</td><td class="zh-ex">ㄒㄩㄝˊ ㄕㄥ</td><td>xuéshēng</td></tr>
+        <tr><td class="zh-ex">綠茶</td><td class="zh-ex">ㄌㄩˋ ㄔㄚˊ</td><td>lǜchá</td></tr>
+      </table>
+      <p>台湾で中国語を学ぶなら注音、大陸の教材を使うならピンイン、と使い分ける人が多いです。両方を同時に表示すると、片方からもう片方を覚えるのにも役立ちます。</p>
+
+      <h2>台湾華語と普通話で読みが違う語</h2>
+      <p>台湾の標準（國語、台湾華語）と大陸の標準（普通话）では、同じ漢字でも読みが違うことがあります。「台湾式の読み」をオンにすると、台湾教育部の辞典に合わせた読みで表示します。</p>
+      <table>
+        <tr><th>語</th><th>台湾</th><th>大陸</th></tr>
+        <tr><td class="zh-ex">垃圾（ごみ）</td><td>lèsè</td><td>lājī</td></tr>
+        <tr><td class="zh-ex">星期（曜日）</td><td>xīngqí</td><td>xīngqī</td></tr>
+        <tr><td class="zh-ex">研究</td><td>yánjiù</td><td>yánjiū</td></tr>
+        <tr><td class="zh-ex">企業</td><td>qìyè</td><td>qǐyè</td></tr>
+        <tr><td class="zh-ex">東西（もの）</td><td>dōngxī</td><td>dōngxi（軽声）</td></tr>
+      </table>
+      <p>最後の「東西」のように、大陸では軽声で読む語を、台湾では本来の声調で読むことがよくあります。「的・了・嗎・們・子」のような助詞や接尾辞は、台湾でも軽声のままです。</p>
+
+      <h2>多音字（読みが複数ある字）</h2>
+      <p>中国語には、使われる語によって読みが変わる「多音字」があります。たとえば「行」は「銀行 yínháng」では háng、「行為 xíngwéi」では xíng です。「長」は「長期 chángqí」では cháng、「行長 hángzhǎng」では zhǎng になります。このツールは前後の文字から読みを判定しますが、うまくいかないこともあります。そのときは「読みを直す」で選び直してください。</p>
+
+      <h2>一・不の変調</h2>
+      <p>「一」と「不」は、後ろに来る字の声調によって読みが変わります。「不」は第4声の前で第2声（不要 búyào）になり、「一」は第4声の前で第2声（一個 yígè）、第1〜3声の前で第4声（一起 yìqǐ）になります。教科書ではこの変化を反映した読みで書くことが多いため、「一・不の変調」をオンにすると変化後の声調で表示します。</p>
+
+      <h2>よくある質問</h2>
+      <h3>無料で使えますか？</h3>
+      <p>はい。登録も不要で、すべての機能を無料で使えます。</p>
+      <h3>読み上げの音声が出ません／台湾の発音になりません</h3>
+      <p>読み上げはブラウザと端末に入っている音声を使います。台湾華語の音声が無い場合は、端末の音声設定で「中国語（台湾）」を追加してください。右上の音声メニューで使う声を選べます。表示している読みと音声の発音は、端末側で別々に決まります。</p>
+      <h3>オフラインでも使えますか？</h3>
+      <p>このWeb版は、読みを判定するライブラリをネットから読み込むため、インターネット接続が必要です。オフラインで使いたい場合は、下のAndroidアプリをお使いください。</p>
+
+      <h2>Androidアプリ版</h2>
+      <div class="app-box">
+        <img src="icon.png" alt="中国語ルビのアイコン" width="56" height="56">
+        <div>
+          <b>中国語ルビ（Chinese Ruby）</b><br>
+          このツールのAndroidアプリ版です。アプリ内の辞書でオフラインでも注音・ピンインを振れ、オンラインやAIでの判定にも切り替えられます。
+          <a href="https://nukoapps.fyi/chineseruby/">アプリの紹介を見る</a>
+        </div>
+      </div>
+    </article>
+
+    <footer class="site-foot">
+      <a href="../">NukoApps Tools</a>
+      <a href="../privacy.html">プライバシーポリシー</a>
+      <a href="https://nukoapps.fyi/">NukoApps</a>
+      <a href="mailto:contact@nukoapps.fyi">お問い合わせ</a>
+    </footer>
+  </div>
+</main>
+
+<div id="pop" hidden role="dialog" aria-label="読みの選択">
+  <div class="ttl" id="popHan"></div>
+  <div class="cands" id="popCands"></div>
+  <div class="row"><button class="ghost" id="popSpeak">🔊 この字を読む</button><button class="ghost" id="popReset">元に戻す</button></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/t2cn.js"></script>
+<script>
+// ===== 拼音（数字声調）→ 注音 変換 & 台湾読み補正 =====
+// ブラウザでもNodeでも動くように書いています。
+(function (root) {
+  const INITIALS = {
+    b: 'ㄅ', p: 'ㄆ', m: 'ㄇ', f: 'ㄈ', d: 'ㄉ', t: 'ㄊ', n: 'ㄋ', l: 'ㄌ',
+    g: 'ㄍ', k: 'ㄎ', h: 'ㄏ', j: 'ㄐ', q: 'ㄑ', x: 'ㄒ',
+    zh: 'ㄓ', ch: 'ㄔ', sh: 'ㄕ', r: 'ㄖ', z: 'ㄗ', c: 'ㄘ', s: 'ㄙ'
+  };
+  const FINALS = {
+    a: 'ㄚ', o: 'ㄛ', e: 'ㄜ', 'ê': 'ㄝ', ai: 'ㄞ', ei: 'ㄟ', ao: 'ㄠ', ou: 'ㄡ',
+    an: 'ㄢ', en: 'ㄣ', ang: 'ㄤ', eng: 'ㄥ', ong: 'ㄨㄥ', er: 'ㄦ',
+    i: 'ㄧ', ia: 'ㄧㄚ', io: 'ㄧㄛ', ie: 'ㄧㄝ', iai: 'ㄧㄞ', iao: 'ㄧㄠ', iu: 'ㄧㄡ', iou: 'ㄧㄡ',
+    ian: 'ㄧㄢ', in: 'ㄧㄣ', iang: 'ㄧㄤ', ing: 'ㄧㄥ', iong: 'ㄩㄥ',
+    u: 'ㄨ', ua: 'ㄨㄚ', uo: 'ㄨㄛ', uai: 'ㄨㄞ', ui: 'ㄨㄟ', uei: 'ㄨㄟ',
+    uan: 'ㄨㄢ', un: 'ㄨㄣ', uen: 'ㄨㄣ', uang: 'ㄨㄤ', ueng: 'ㄨㄥ',
+    'ü': 'ㄩ', 'üe': 'ㄩㄝ', 'üan': 'ㄩㄢ', 'ün': 'ㄩㄣ'
+  };
+  const TONE_MARK = { 1: '', 2: 'ˊ', 3: 'ˇ', 4: 'ˋ' };
+
+  // 数字声調ピンイン（例: "zhong1", "lü4", "de0", "de"）→ { bopo, tone }
+  function pinyinNumToZhuyin(py) {
+    let s = String(py).toLowerCase().trim().replace(/v/g, 'ü').replace(/u:/g, 'ü');
+    let tone = 5;
+    const m = s.match(/([0-5])$/);
+    if (m) { tone = +m[1] || 5; s = s.slice(0, -1); }
+    if (!s) return null;
+
+    // 単独の特殊音節
+    if (s === 'er') return { bopo: 'ㄦ', tone };
+    if (s === 'ê' || s === 'e^') return { bopo: 'ㄝ', tone };
+    if (s === 'm' || s === 'hm') return { bopo: (s === 'hm' ? 'ㄏ' : '') + 'ㄇ', tone };
+    if (s === 'n' || s === 'ng') return { bopo: 'ㄋ', tone }; // 嗯 など
+    if (s === 'hng') return { bopo: 'ㄏㄫ', tone };
+
+    // y / w で始まる音節を正規形に戻す
+    if (s[0] === 'y') {
+      if (s === 'yu' || s.startsWith('yue') || s.startsWith('yuan') || s === 'yun') s = 'ü' + s.slice(2);
+      else if (s === 'yong') s = 'iong';
+      else if (s[1] === 'i') s = s.slice(1);          // yi, yin, ying
+      else s = 'i' + s.slice(1);                       // ya, ye, yao, you, yan, yang
+    } else if (s[0] === 'w') {
+      if (s[1] === 'u') s = s.slice(1);               // wu
+      else s = 'u' + s.slice(1);                       // wa, wo, wai, wei→uei, wan, wen, wang, weng
+      if (s === 'uei') s = 'ui';
+    }
+
+    let ini = '';
+    for (const k of ['zh', 'ch', 'sh']) if (s.startsWith(k)) { ini = k; break; }
+    if (!ini && INITIALS[s[0]]) ini = s[0];
+    let fin = s.slice(ini.length);
+
+    // j q x の後の u は ü
+    if ('jqx'.includes(ini) && ini && fin[0] === 'u') fin = 'ü' + fin.slice(1);
+
+    // 舌尖母音（zhi chi shi ri zi ci si）は韻母を書かない
+    if (fin === 'i' && ['zh', 'ch', 'sh', 'r', 'z', 'c', 's'].includes(ini)) {
+      return { bopo: INITIALS[ini], tone };
+    }
+    // ㄅㄆㄇㄈ + ong は存在しないが、念のため eng と同扱い
+    const f = FINALS[fin];
+    if (f === undefined) return null;
+    return { bopo: (ini ? INITIALS[ini] : '') + f, tone };
+  }
+
+  // 声調記号つきの表示用文字列（軽声は前置き）
+  function zhuyinString(z) {
+    if (!z) return '';
+    return z.tone === 5 ? '˙' + z.bopo : z.bopo + (TONE_MARK[z.tone] || '');
+  }
+
+  // 数字声調 → 声調記号付きピンイン
+  function numToMarked(py) {
+    let s = String(py).toLowerCase().replace(/v/g, 'ü');
+    const m = s.match(/([0-5])$/);
+    let tone = m ? (+m[1] || 5) : 5;
+    if (m) s = s.slice(0, -1);
+    if (tone === 5) return s;
+    const marks = {
+      a: 'āáǎà', o: 'ōóǒò', e: 'ēéěè', i: 'īíǐì', u: 'ūúǔù', 'ü': 'ǖǘǚǜ'
+    };
+    let idx = -1;
+    if (s.includes('a')) idx = s.indexOf('a');
+    else if (s.includes('e')) idx = s.indexOf('e');
+    else if (s.includes('ou')) idx = s.indexOf('o');
+    else {
+      for (let i = s.length - 1; i >= 0; i--) if ('iouü'.includes(s[i])) { idx = i; break; }
+    }
+    if (idx < 0) return s;
+    const v = s[idx];
+    return s.slice(0, idx) + marks[v][tone - 1] + s.slice(idx + 1);
+  }
+
+  // 台湾（教育部）標準で読みが異なる代表的な字・語
+  // 字: [大陸の読み, 台湾の読み] — 大陸の読みになっているときだけ置き換える
+  const TW_CHAR = {
+    '期': ['qi1', 'qi2'], '企': ['qi3', 'qi4'], '究': ['jiu1', 'jiu4'], '微': ['wei1', 'wei2'],
+    '質': ['zhi4', 'zhi2'], '暫': ['zan4', 'zhan4'], '綜': ['zong1', 'zong4'], '攜': ['xie2', 'xi1'],
+    '寂': ['ji4', 'ji2'], '癌': ['ai2', 'yan2'], '曙': ['shu3', 'shu4'], '誼': ['yi4', 'yi2'],
+    '惜': ['xi1', 'xi2'], '昔': ['xi1', 'xi2'], '息': ['xi1', 'xi2'], '夕': ['xi1', 'xi4'],
+    '穴': ['xue2', 'xue4'], '液': ['ye4', 'yi4'], '擊': ['ji1', 'ji2'], '跡': ['ji4', 'ji1'],
+    '蹟': ['ji4', 'ji1'], '框': ['kuang1', 'kuang4'], '蝸': ['wo1', 'gua1'], '驟': ['zhou4', 'zou4'],
+    '檔': ['dang4', 'dang3'], '識': ['shi2', 'shi4'], '們': ['men2', 'men5'], '頗': ['po1', 'po3'],
+    '危': ['wei1', 'wei2']
+  };
+  // 語単位の上書き（左から最長一致）
+  const TW_WORD = {
+    '垃圾': ['le4', 'se4'],
+    '這個': ['zhe4', 'ge5'], '那個': ['na4', 'ge5'], '哪個': ['na3', 'ge5']
+  };
+  // pinyin-pro が間違えやすい語（台湾・大陸共通）。繁体字・簡体字の両方を書く
+  const COMMON_WORD = {
+    '還給': ['huan2', 'gei3'], '还给': ['huan2', 'gei3'], '還錢': ['huan2', 'qian2'], '还钱': ['huan2', 'qian2'],
+    '數一數': ['shu3', 'yi5', 'shu3'], '数一数': ['shu3', 'yi5', 'shu3']
+  };
+  // 台湾でも軽声のまま残す字
+  const KEEP_NEUTRAL = new Set('的了嗎吗呢吧啊呀哪喔哦嘛啦們子頭著麼么個裡里得地兒'.split(''));
+
+  root.ZhuyinCore = { pinyinNumToZhuyin, zhuyinString, numToMarked, TW_CHAR, TW_WORD, COMMON_WORD, KEEP_NEUTRAL };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const Z = window.ZhuyinCore;
+const PP = window.pinyinPro;
+if(!PP){
+  document.getElementById('status').textContent =
+    'pinyin-pro を読み込めませんでした。インターネットに接続してから再読み込みしてください。';
+  return;
+}
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('twzy.'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k, v){ try{ localStorage.setItem('twzy.'+k, JSON.stringify(v)); }catch(e){} }
+};
+const st = {
+  phon: store.get('phon', 'zy'),
+  han: store.get('han', 't'),
+  rate: store.get('rate', 0.8),
+  vol: Math.min(100, store.get('vol', 100)),
+  tone: store.get('tone', false),
+  tw: store.get('tw', true),
+  sandhi: store.get('sandhi', true),
+  voice: store.get('voice', ''),
+  loop: false, edit: false
+};
+const SAMPLE = '我們週末一起去夜市吃東西吧！\n你最近好嗎？這個垃圾桶在哪裡？\n不好意思，請問一下，捷運站怎麼走？';
+
+const input = $('#input');
+function fromHash(){
+  const m = location.hash.match(/[#&]t=([^&]*)/);
+  if(!m) return null;
+  try{ return decodeURIComponent(m[1]); }catch(e){ return null; }
+}
+input.value = fromHash() ?? store.get('text', SAMPLE);
+
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function setStatus(t){ $('#status').textContent = t||''; }
+
+/* ---------- 読みの計算 ---------- */
+let overrides = {};       // 文字位置 -> 数字声調ピンイン
+let tokens = [];          // {ch, zh, py, off, fixed}
+let lastText = null;
+
+function defaultOf(ch){ return PP.pinyin(ch, {toneType:'num', type:'array'})[0] || ''; }
+function candidatesOf(ch){
+  const list = PP.pinyin(ch, {multiple:true, toneType:'num', type:'array'}).map(p=>p.replace(/0$/,'5'));
+  return [...new Set(list)];
+}
+function analyze(text){
+  // pinyin-pro は簡体字の語彙で多音字を判定するので、繁→簡に変換した文字列で読みを取る
+  let src = text;
+  if(simpConv){ try{ const s = simpConv(text); if(s.length===text.length) src = s; }catch(e){} }
+  // pinyin-pro は長い文章を一度に渡すと多音字の判定が崩れる（段落の中だと 便宜→biàn、
+  // 単独なら pián）ので、文ごとに分けて呼ぶ。
+  const chunks = src.match(/[^。！？!?；;\n]*[。！？!?；;\n]*/g).filter(Boolean);
+  const res = chunks.flatMap(c => PP.pinyin(c, {type:'all', toneType:'num', toneSandhi: st.sandhi}));
+  let off = 0;
+  const toks = res.map(o => {
+    const t = {ch:text.slice(off, off+o.origin.length), zh:!!o.isZh, py:o.isZh ? o.pinyin.replace(/0$/,'5') : '', off};
+    off += o.origin.length;
+    return t;
+  });
+  // 語の読みを上書き。非漢字のトークンは複数文字のことがあるので、文字位置(off)でトークンを引く
+  const byOff = new Map(toks.map(t=>[t.off, t]));
+  const applyWords = dict => {
+    for(const [w, pys] of Object.entries(dict)){
+      let i = text.indexOf(w);
+      while(i >= 0){
+        pys.forEach((p,k)=>{ const t = byOff.get(i+k); if(t && t.zh){ t.py = p; t.lock = true; } });
+        i = text.indexOf(w, i+1);
+      }
+    }
+  };
+  applyWords(Z.COMMON_WORD);
+  if(st.tw){
+    applyWords(Z.TW_WORD);
+    toks.forEach((t,i)=>{
+      if(!t.zh || t.lock || t.ch==='一' || t.ch==='不') return;
+      const tc = Z.TW_CHAR[t.ch];
+      if(tc && t.py===tc[0]){ t.py = tc[1]; return; }
+      if(/5$/.test(t.py)){
+        const prev = toks[i-1];
+        if(!Z.KEEP_NEUTRAL.has(t.ch) && !(prev && prev.ch===t.ch)){
+          const d = defaultOf(t.ch);
+          if(d && /[1-4]$/.test(d)) t.py = d;
+        }
+      }
+    });
+  }
+  toks.forEach(t=>{ if(t.zh && overrides[t.off]){ t.py = overrides[t.off]; t.fixed = true; } });
+  return toks;
+}
+
+/* ---------- 文に分割 ---------- */
+const END = '。！？!?；;…';
+const CLOSE = '」』”’）)】》〉';
+function splitParas(toks){
+  const paras = []; let para = []; let sent = [];
+  const pushSent = () => { if(sent.length){ para.push(sent); sent = []; } };
+  toks.forEach((t,i)=>{
+    if(t.ch === '\n'){ pushSent(); if(para.length) paras.push(para); para = []; return; }
+    sent.push(t);
+    if(END.includes(t.ch)){
+      const nx = toks[i+1];
+      if(!(nx && (END.includes(nx.ch) || CLOSE.includes(nx.ch)))) pushSent();
+    } else if(CLOSE.includes(t.ch) && i>0 && END.includes(toks[i-1].ch)){
+      const nx = toks[i+1];
+      if(!(nx && CLOSE.includes(nx.ch))) pushSent();
+    }
+  });
+  pushSent(); if(para.length) paras.push(para);
+  return paras.map(p => p.filter(s => s.some(t => t.ch.trim())));
+}
+
+/* ---------- 描画 ---------- */
+let simpConv = null;
+try{ simpConv = window.OpenCC.Converter({from:'tw', to:'cn'}); }catch(e){}
+function shown(ch){ if(st.han==='s' && simpConv){ const c = simpConv(ch); return c.length===ch.length ? c : ch; } return ch; }
+
+function zyCol(py){
+  const z = Z.pinyinNumToZhuyin(py);
+  if(!z) return '';
+  const tone = {2:'ˊ',3:'ˇ',4:'ˋ'}[z.tone] || '';
+  const syms = [...z.bopo].map(c=>`<span>${c}</span>`).join('');
+  return `<span class="v" aria-hidden="true"><span class="col">${z.tone===5?'<span class="nt">˙</span>':''}${syms}</span>${tone?`<span class="tn">${tone}</span>`:''}</span>`;
+}
+const PUNC = {'，':', ','。':'. ','！':'! ','？':'? ','；':'; ','：':': ','、':', ','「':'“','」':'” ','『':'“','』':'” ','（':' (','）':') ','…':'…','—':'—'};
+function pinyinLine(sent){
+  let out = '', prevZh = false;
+  for(const t of sent){
+    if(t.zh){ out += (prevZh ? ' ' : (out && !/\s$|[“(]$/.test(out) ? ' ' : '')) + Z.numToMarked(t.py); prevZh = true; }
+    else { out += PUNC[t.ch] ?? t.ch; prevZh = false; }
+  }
+  return out.replace(/\s+/g,' ').trim();
+}
+function sentHTML(sent, key){
+  const vert = st.phon==='zy' || st.phon==='both';
+  const cells = sent.map(t=>{
+    if(!t.zh) return `<span class="zc p"><span class="h">${esc(shown(t.ch))}</span></span>`;
+    const tn = (t.py.match(/[1-5]$/)||['5'])[0];
+    return `<span class="zc t${tn}${t.fixed?' fixed':''}" data-o="${t.off}"><span class="h">${esc(shown(t.ch))}</span>${vert?zyCol(t.py):''}</span>`;
+  }).join('');
+  const py = (st.phon==='py' || st.phon==='both') ? `<div class="py">${esc(pinyinLine(sent))}</div>` : '';
+  return `<div class="ln" data-k="${key}" tabindex="0" role="button" aria-label="この文を再生"><div class="zh${vert?' zv':''}${st.han==='s'?' s':''}">${cells}</div>${py}</div>`;
+}
+
+let sentences = []; // key -> {text, el}
+function render(){
+  stop();
+  const text = input.value;
+  if(text !== lastText){ overrides = {}; lastText = text; }
+  tokens = analyze(text);
+  const paras = splitParas(tokens);
+  sentences = [];
+  let h = '';
+  if(!paras.length){
+    h = '<div class="empty">上の欄にテキストを入れると、ここに注音・拼音つきで表示されます。</div>';
+  } else {
+    const nChars = tokens.filter(t=>t.zh).length;
+    h = `<div class="sect"><h2>本文</h2><span class="trk">${paras.length}段落・${nChars}字</span></div><div class="list">`;
+    paras.forEach((p, pi)=>{
+      h += `<div class="turn"><span class="idx">${pi+1}</span><div class="lines">`;
+      p.forEach(s=>{
+        const k = sentences.length;
+        sentences.push({text: s.map(t=>t.ch).join('')});
+        h += sentHTML(s, k);
+      });
+      h += '</div></div>';
+    });
+    h += '</div>';
+  }
+  const c = $('#content');
+  c.innerHTML = h;
+  c.classList.toggle('tonecolor', st.tone);
+  c.classList.toggle('editing', st.edit);
+  sentences.forEach((s,i)=> s.el = c.querySelector(`.ln[data-k="${i}"]`));
+  renderControls();
+}
+function renderControls(){
+  for(const [id,key] of [['#phonSeg','phon'],['#hanSeg','han'],['#rateSeg','rate']]){
+    document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v)===String(st[key])));
+  }
+  $('#loopBtn').setAttribute('aria-pressed', st.loop);
+  $('#toneBtn').setAttribute('aria-pressed', st.tone);
+  $('#editBtn').setAttribute('aria-pressed', st.edit);
+  $('#optTw').checked = st.tw; $('#optSandhi').checked = st.sandhi;
+  $('#volOut').textContent = st.vol + '%'; $('#volRange').value = st.vol;
+  $('#playAll').textContent = playing ? '■ 停止' : '▶ 通して再生';
+}
+
+/* ---------- 音声 ---------- */
+const synth = window.speechSynthesis;
+let voices = [];
+function vscore(v){
+  const l = v.lang.replace('_','-').toLowerCase();
+  if(l==='zh-tw' || l.startsWith('zh-hant-tw') || l==='cmn-hant-tw') return 0;
+  if(l.startsWith('zh-hant')) return 1;
+  if(l==='zh-cn' || l.startsWith('zh-hans') || l.startsWith('cmn')) return 3;
+  if(l==='zh-hk' || l.startsWith('yue')) return 4;
+  if(l.startsWith('zh')) return 2;
+  return 9;
+}
+function loadVoices(){
+  if(!synth) return;
+  voices = synth.getVoices().filter(v=>vscore(v)<9).sort((a,b)=>vscore(a)-vscore(b) || a.name.localeCompare(b.name));
+  const sel = $('#voice');
+  sel.innerHTML = voices.length
+    ? voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}（${esc(v.lang)}）</option>`).join('')
+    : '<option value="">中国語の音声なし</option>';
+  if(voices.some(v=>v.voiceURI===st.voice)) sel.value = st.voice;
+  else if(voices[0]) st.voice = voices[0].voiceURI;
+  if(!voices.length) setStatus('この端末に中国語の読み上げ音声が見つかりません。OSの音声設定で「中文（台灣）」を追加してください。');
+  else if(vscore(voices[0])>0) setStatus('台湾華語（zh-TW）の音声が見つからないため、他の中国語音声で読み上げます。');
+  else setStatus('');
+}
+if(synth){
+  loadVoices();
+  if(synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices);
+  else synth.onvoiceschanged = loadVoices;
+} else {
+  setStatus('このブラウザは音声読み上げ（Web Speech API）に対応していません。表示のみ使えます。');
+  $('#playAll').disabled = true;
+}
+$('#voice').addEventListener('change', e=>{ st.voice = e.target.value; store.set('voice', st.voice); });
+
+let playing = null; // {keys, i, loopOne}
+let keepAlive = 0;
+function mark(el){
+  document.querySelectorAll('.ln.on').forEach(x=>x.classList.remove('on'));
+  if(el){ el.classList.add('on'); el.scrollIntoView({block:'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
+}
+function utter(text){
+  const u = new SpeechSynthesisUtterance(text);
+  const v = voices.find(v=>v.voiceURI===st.voice);
+  if(v){ u.voice = v; u.lang = v.lang; } else u.lang = 'zh-TW';
+  u.rate = st.rate; u.volume = st.vol/100;
+  return u;
+}
+function stop(){
+  playing = null;
+  clearInterval(keepAlive);
+  if(synth) synth.cancel();
+  mark(null);
+  if($('#playAll')) $('#playAll').textContent = '▶ 通して再生';
+}
+function speakCurrent(){
+  if(!playing) return;
+  const p = playing, k = p.keys[p.i], s = sentences[k];
+  if(!s){ stop(); return; }
+  mark(s.el);
+  const u = utter(s.text);
+  u.onend = () => {
+    if(playing !== p) return;
+    if(p.loopOne){ setTimeout(()=>{ if(playing===p) speakCurrent(); }, 400); return; }
+    p.i++;
+    if(p.i < p.keys.length) speakCurrent(); else stop();
+  };
+  u.onerror = (e) => {
+    if(playing !== p) return;
+    if(e.error!=='interrupted' && e.error!=='canceled') setStatus('読み上げエラー: '+e.error);
+    stop();
+  };
+  synth.speak(u);
+}
+function start(keys, all){
+  if(!synth || !keys.length) return;
+  stop();
+  playing = {keys, i:0, loopOne: !all && st.loop && keys.length===1};
+  if(all) $('#playAll').textContent = '■ 停止';
+  // Chrome は長い読み上げが途中で止まることがあるので定期的に resume
+  keepAlive = setInterval(()=>{ if(synth.speaking && !synth.paused){ synth.pause(); synth.resume(); } }, 10000);
+  // Chrome は cancel() 直後の speak() を取りこぼすことがあるので一拍おく
+  const p = playing;
+  setTimeout(()=>{ if(playing === p) speakCurrent(); }, 60);
+}
+function speakOnce(text){
+  if(!synth || !text) return;
+  stop();
+  setTimeout(()=> synth.speak(utter(text)), 60);
+}
+
+/* ---------- 読みの選び直し ---------- */
+const pop = $('#pop');
+let popOff = -1;
+function openPop(cell){
+  popOff = +cell.dataset.o;
+  const t = tokens.find(x=>x.off===popOff);
+  if(!t) return;
+  $('#popHan').textContent = shown(t.ch);
+  const cands = candidatesOf(t.ch);
+  if(Z.TW_CHAR[t.ch] && !cands.includes(Z.TW_CHAR[t.ch][1])) cands.unshift(Z.TW_CHAR[t.ch][1]);
+  if(!cands.includes(t.py)) cands.unshift(t.py);
+  // 軽声の選択肢も用意
+  const base = t.py.replace(/[1-5]$/,'');
+  if(!cands.includes(base+'5')) cands.push(base+'5');
+  $('#popCands').innerHTML = cands.map(p=>`<button data-p="${p}" class="${p===t.py?'on':''}">${esc(Z.numToMarked(p))}<small>${esc(Z.zhuyinString(Z.pinyinNumToZhuyin(p)))}</small></button>`).join('');
+  $('#popReset').hidden = !overrides[popOff];
+  pop.hidden = false;
+  const r = cell.getBoundingClientRect(), pw = pop.offsetWidth;
+  const vw = document.documentElement.clientWidth;
+  pop.style.left = (window.scrollX + Math.max(8, Math.min(r.left + r.width/2 - pw/2, vw - pw - 8))) + 'px';
+  pop.style.top = (window.scrollY + r.bottom + 6) + 'px';
+}
+function closePop(){ pop.hidden = true; popOff = -1; }
+$('#popCands').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-p]'); if(!b) return;
+  overrides[popOff] = b.dataset.p; closePop(); render();
+});
+$('#popReset').addEventListener('click', ()=>{ delete overrides[popOff]; closePop(); render(); });
+$('#popSpeak').addEventListener('click', ()=>{ const t = tokens.find(x=>x.off===popOff); if(t) speakOnce(t.ch); });
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click', e=>{
+  if(!pop.hidden && !pop.contains(e.target) && !e.target.closest('.zc')) closePop();
+  const t = e.target.closest('[data-v],.ln,#playAll,#loopBtn,#toneBtn,#editBtn,#clearBtn,#shareBtn');
+  if(!t) return;
+  if(t.dataset.v && t.parentElement.classList.contains('seg')){
+    const g = t.parentElement.id;
+    if(g==='phonSeg'){ st.phon=t.dataset.v; store.set('phon',st.phon); render(); }
+    else if(g==='hanSeg'){ st.han=t.dataset.v; store.set('han',st.han); render(); }
+    else if(g==='rateSeg'){ st.rate=+t.dataset.v; store.set('rate',st.rate); renderControls(); }
+    return;
+  }
+  if(t.id==='loopBtn'){ st.loop=!st.loop; if(playing && playing.keys.length===1) playing.loopOne = st.loop; renderControls(); return; }
+  if(t.id==='toneBtn'){ st.tone=!st.tone; store.set('tone',st.tone); $('#content').classList.toggle('tonecolor',st.tone); renderControls(); return; }
+  if(t.id==='editBtn'){ st.edit=!st.edit; closePop(); $('#content').classList.toggle('editing',st.edit); renderControls(); return; }
+  if(t.id==='clearBtn'){ input.value=''; store.set('text',''); render(); input.focus(); return; }
+  if(t.id==='shareBtn'){ share(); return; }
+  if(t.id==='playAll'){
+    if(playing && playing.keys.length>1){ stop(); return; }
+    start(sentences.map((_,i)=>i), true); return;
+  }
+  if(t.classList.contains('ln')){
+    if(st.edit){ const cell = e.target.closest('.zc:not(.p)'); if(cell) openPop(cell); return; }
+    const k = +t.dataset.k;
+    if(playing && playing.keys.length===1 && playing.keys[0]===k){ stop(); return; }
+    start([k], false); return;
+  }
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ closePop(); stop(); return; }
+  const ln = e.target.closest && e.target.closest('.ln');
+  if(ln && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); if(!st.edit) start([+ln.dataset.k], false); }
+});
+$('#volRange').addEventListener('input', e=>{ st.vol=+e.target.value; store.set('vol',st.vol); $('#volOut').textContent = st.vol+'%'; });
+$('#optTw').addEventListener('change', e=>{ st.tw=e.target.checked; store.set('tw',st.tw); render(); });
+$('#optSandhi').addEventListener('change', e=>{ st.sandhi=e.target.checked; store.set('sandhi',st.sandhi); render(); });
+let timer = 0;
+input.addEventListener('input', ()=>{
+  clearTimeout(timer);
+  timer = setTimeout(()=>{
+    store.set('text', input.value);
+    // 共有リンク(#t=…)で開いた後に編集したら、再読み込みで古い本文に戻らないようハッシュを外す
+    if(location.hash){ try{ history.replaceState(null,'',location.href.split('#')[0]); }catch(e){} }
+    render();
+  }, 250);
+});
+async function share(){
+  const url = location.href.split('#')[0] + '#t=' + encodeURIComponent(input.value);
+  try{ history.replaceState(null,'',url); }catch(e){}
+  try{ await navigator.clipboard.writeText(url); setStatus('このテキスト入りのリンクをコピーしました。'); }
+  catch(e){ setStatus('アドレスバーのURLを共有すると、このテキストが開きます。'); }
+}
+
+render();
+})();
+</script>
+</body>
+</html>
