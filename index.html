@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google-adsense-account" content="ca-pub-7606096968189802">
-<title>NukoApps Tools｜無料のWebツール</title>
-<meta name="description" content="NukoAppsの無料Webツール集。中国語に注音・ピンインを振って読み上げる「台灣華語 注音リーダー」など。">
+<title>NukoApps Tools｜中国語の注音・ピンインと写真のための無料Webツール</title>
+<meta name="description" content="中国語に注音・ピンインを振る注音リーダー、注音とピンインの変換、画像を指定KB以下にする圧縮、写真のEXIF・位置情報の削除。登録不要で、ブラウザの中だけで動く無料ツール集です。">
 <link rel="canonical" href="https://tools.nukoapps.fyi/">
 <link rel="icon" href="chinese-ruby/icon.png">
 <style>
@@ -18,6 +18,10 @@
   .sub { color:var(--muted); margin:0 0 28px; }
   a { color:var(--jade); }
   .tool { display:flex; gap:16px; align-items:center; background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:16px; text-decoration:none; color:inherit; }
+  h2 { font-size:17px; margin:32px 0 10px; }
+  .tool { margin-bottom:12px; }
+  .tool i { width:64px; height:64px; border-radius:14px; flex:none; display:flex; align-items:center; justify-content:center; background:var(--jade); color:var(--paper); font-style:normal; font-weight:700; font-size:20px; }
+  .tool i.zh { font-size:32px; font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
   .tool:hover { border-color:var(--jade); }
   .tool img { width:64px; height:64px; border-radius:14px; flex:none; }
   .tool b { font-size:17px; }
@@ -31,6 +35,7 @@
   <h1>NukoApps Tools</h1>
   <p class="sub">ブラウザで使える無料のツール集です。登録は要りません。</p>
 
+  <h2>中国語</h2>
   <a class="tool" href="chinese-ruby/">
     <img src="chinese-ruby/icon.png" alt="" width="64" height="64">
     <div>
@@ -38,6 +43,16 @@
       <p>中国語を貼り付けるだけで、注音（ボポモフォ）とピンインを振って読み上げ。台湾華語と普通話の読みの違いにも対応。</p>
     </div>
   </a>
+  <a class="tool" href="zhuyin-table/"><i class="zh">ㄅ</i><div><b>注音一覧とピンイン変換</b><p>注音37文字の一覧、注音とピンインの相互変換、4択クイズ。</p></div></a>
+  <a class="tool" href="taiwan-readings/"><i class="zh">讀</i><div><b>台湾と中国大陸で読みが違う69語</b><p>辞典で確かめた対照表。検索と読み上げができます。</p></div></a>
+
+  <h2>写真・画像</h2>
+  <a class="tool" href="image-compress/"><i>KB</i><div><b>画像を指定したKB以下に圧縮</b><p>200KBなどの目標に合わせて、収まる最高の画質を自動で探します。まとめて処理できます。</p></div></a>
+  <a class="tool" href="photo-exif/"><i>GPS</i><div><b>写真のEXIF・位置情報を確認して削除</b><p>撮影場所や日時が残っていないかを確認。JPEGなら画質を変えずに消せます。</p></div></a>
+
+  <h2>このサイトについて</h2>
+  <p>Androidアプリを個人で開発しているNukoAppsが、アプリを作る中で必要になった道具をWeb版にしたものです。入力した文章や選んだ画像は、お使いのブラウザの中で処理し、当サイトのサーバーには送りません。</p>
+  <p>写真の位置情報、画像の容量、NASへのバックアップ、動画の音ズレについては<a href="https://nukoapps.fyi/guides/">解説記事</a>にまとめています。</p>
 
   <footer>
     <a href="privacy">プライバシーポリシー</a>

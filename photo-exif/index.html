@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7606096968189802">
+<title>写真のEXIF・位置情報を確認して削除する無料ツール｜アップロード不要</title>
+<meta name="description" content="写真に記録された撮影場所（GPS）・日時・機種などのEXIFをブラウザで確認し、JPEGなら画質を変えずに削除できます。写真はサーバーに送りません。">
+<link rel="canonical" href="https://tools.nukoapps.fyi/photo-exif/">
+<link rel="icon" href="../chinese-ruby/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="写真のEXIF・位置情報を確認して削除する無料ツール｜アップロード不要">
+<meta property="og:description" content="写真に記録された撮影場所（GPS）・日時・機種などのEXIFをブラウザで確認し、JPEGなら画質を変えずに削除できます。写真はサーバーに送りません。">
+<meta property="og:url" content="https://tools.nukoapps.fyi/photo-exif/">
+<link rel="stylesheet" href="../assets/tool.css">
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../">NukoApps Tools</a> › 写真のEXIF</p>
+<h1>写真のEXIF・位置情報を確認して削除</h1>
+<p class="lead">その写真に、撮影場所や日時が残っていないかを調べます。JPEGなら画質を変えずに情報だけを取り除けます。写真は端末の中だけで処理します。</p>
+
+<div class="box">
+  <label class="drop" id="drop"><input type="file" id="f" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>写真を選ぶ、またはここにドロップ（JPEG・PNG・WebP）</label>
+  <div id="res" aria-live="polite"></div>
+</div>
+<p class="note"><b>スマートフォンで使うときの注意:</b> Androidの写真選択画面から選ぶと、位置情報はブラウザに渡される前にOSが取り除くことがあります。iPhoneの写真選択画面にも、位置情報を含めるかどうかの設定があります。そのため、ここで「位置情報なし」と出ても、端末の中の元の写真には残っている場合があります。確実に調べるには、パソコンに移した元のファイルで確認してください。</p>
+
+<h2>このツールで分かること</h2>
+<table>
+<tr><th>種類</th><th>内容</th><th>気をつけたい理由</th></tr>
+<tr><td>位置情報 (GPS)</td><td>緯度・経度・標高・撮影方向など</td><td>自宅で撮った写真なら、自宅の場所が分かります。</td></tr>
+<tr><td>日時</td><td>撮影した日時、時差</td><td>留守にしていた時間や行動の順番が分かります。</td></tr>
+<tr><td>機器</td><td>メーカー、機種、レンズ、シリアル番号</td><td>シリアル番号は、別々に公開した写真が同じカメラのものだと示す手がかりになります。</td></tr>
+<tr><td>作者・説明</td><td>作者名、著作権表示、コメント</td><td>カメラや編集ソフトに登録した本名が入っていることがあります。</td></tr>
+</table>
+
+<h2>JPEGの情報を消すしくみ</h2>
+<p>JPEGファイルは、いくつもの区画が順番に並んだ形をしています。絵そのものが入った区画と、EXIF・XMP・IPTCなどの付加情報が入った区画は別々です。このツールは付加情報の区画だけを抜いて、残りをつなぎ直します。絵のデータには触らないので、画質はまったく変わりません。</p>
+<p>次の3つは、意図して残すか、取り除いています。</p>
+<ul>
+<li><b>写真の向きは残します。</b>縦向きの写真は、横向きの絵と「回して表示する」という情報の組で保存されていることが多く、全部消すと横倒しになるためです。</li>
+<li><b>色のプロファイル（ICC）は残します。</b>消すと色合いが変わって見えることがあるためです。個人の情報は通常含まれません。</li>
+<li><b>ファイルの後ろに付いた別の画像は取り除きます。</b>HDR表示用の明るさのデータや小さい画像が付いていて、そこに情報が残ることがあるためです。HDR写真は通常の明るさの写真になります。</li>
+</ul>
+
+<h2>よくある質問</h2>
+<h3>PNGやWebPからも消せますか？</h3>
+<p>このツールでは確認だけできます。消したい場合は、<a href="../image-compress/">画像の圧縮ツール</a>で保存し直すと情報のない画像になります（画質は少し変わります）。</p>
+<h3>写っているものから場所が分かることは？</h3>
+<p>あります。EXIFを消しても、表札・郵便物・特徴のある建物・窓からの景色はそのままです。公開する前に、写っているものも見直してください。</p>
+<h3>SNSに載せるときも消す必要がありますか？</h3>
+<p>投稿時に位置情報を取り除くサービスは多いものの、扱いはサービスや送り方で違い、変わることもあります。先に自分で消しておけば、サービスごとの違いを気にせずに済みます。詳しくは<a href="https://nukoapps.fyi/guides/photo-exif/">写真に残る位置情報の話</a>をご覧ください。</p>
+<div class="box"><b>Androidで使うなら</b><br>端末の写真を直接読めるアプリ「Exif」もあります。位置情報だけを消すこともできます。<a href="https://nukoapps.fyi/exif/">アプリの紹介を見る</a></div>
+<footer>
+  <a href="../">NukoApps Tools</a>
+  <a href="https://nukoapps.fyi/guides/">解説記事</a>
+  <a href="https://nukoapps.fyi/about/">運営者情報</a>
+  <a href="../privacy">プライバシーポリシー</a>
+  <a href="mailto:contact@nukoapps.fyi">お問い合わせ</a>
+</footer>
+</div>
+<script src="../assets/exif.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},url;
+  function el(t,s,c){var e=document.createElement(t);if(s)e.textContent=s;if(c)e.className=c;return e}
+  async function open(f){
+    var R=$('res');R.textContent='';if(url){URL.revokeObjectURL(url);url=null}
+    try{
+      var u8=new Uint8Array(await f.arrayBuffer()),m=PhotoMeta.read(u8);
+      R.appendChild(el('h3',f.name));
+      if(!m){R.appendChild(el('p','この形式には対応していません。JPEG・PNG・WebPの写真を選んでください。','warn'));return}
+      if(m.gps){
+        R.appendChild(el('p','撮影場所が記録されています。','warn'));
+        var p=el('p',m.gps.lat.toFixed(6)+', '+m.gps.lon.toFixed(6)+' '),a=el('a','地図で開く');a.href='https://www.openstreetmap.org/?mlat='+m.gps.lat+'&mlon='+m.gps.lon+'#map=16/'+m.gps.lat+'/'+m.gps.lon;a.target='_blank';a.rel='noopener noreferrer';p.appendChild(a);p.appendChild(el('span','（押すと座標がOpenStreetMapに送られます）','note'));R.appendChild(p);
+      }else R.appendChild(el('p','このファイルのEXIFに撮影場所は見つかりませんでした。'));
+      if(m.tags.length){var w=el('div','','scroll'),t=el('table');m.tags.forEach(function(x){var r=el('tr');r.appendChild(el('th',x.name));r.appendChild(el('td',x.value));t.appendChild(r)});w.appendChild(t);R.appendChild(w)}
+      R.appendChild(el('p','付加情報の区画: '+(m.blocks.length?m.blocks.join('、'):'なし')+(m.trailing>0?'／画像の後ろに '+m.trailing.toLocaleString()+' バイトの追加データ':''),'note'));
+      if(m.type==='JPEG'){
+        var out=PhotoMeta.strip(u8),chk=PhotoMeta.read(new Uint8Array(await out.arrayBuffer())),left=chk.tags.filter(function(x){return x.name!=='向き'});
+        if(chk.gps||left.length)throw new Error('情報を取り除けませんでした。');
+        url=URL.createObjectURL(out);var b=el('a','情報を消した写真を保存','btn main');b.href=url;b.download=f.name.replace(/\.[^.]*$/,'')+'-clean.jpg';R.appendChild(b);
+        R.appendChild(el('p',u8.length.toLocaleString()+' → '+out.size.toLocaleString()+' バイト。画質は元のままです。','note'));
+      }
+    }catch(e){R.appendChild(el('p','読み取れませんでした: '+e.message,'warn'))}
+  }
+  $('f').onchange=function(){if(this.files[0])open(this.files[0]);this.value=''};
+  var D=$('drop');
+  D.ondragover=function(e){e.preventDefault();D.classList.add('over')};D.ondragleave=function(){D.classList.remove('over')};
+  D.ondrop=function(e){e.preventDefault();D.classList.remove('over');if(e.dataTransfer.files[0])open(e.dataTransfer.files[0])};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-7606096968189802">
+<title>注音（ボポモフォ）一覧表とピンイン変換｜クイズ付き</title>
+<meta name="description" content="注音符号37文字の一覧、注音とピンインの相互変換、全音節の対応表、覚えるための4択クイズ。台湾の注音を初めて学ぶ人向けに、つまずきやすい規則もまとめました。">
+<link rel="canonical" href="https://tools.nukoapps.fyi/zhuyin-table/">
+<link rel="icon" href="../chinese-ruby/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="注音（ボポモフォ）一覧表とピンイン変換｜クイズ付き">
+<meta property="og:description" content="注音符号37文字の一覧、注音とピンインの相互変換、全音節の対応表、覚えるための4択クイズ。台湾の注音を初めて学ぶ人向けに、つまずきやすい規則もまとめました。">
+<meta property="og:url" content="https://tools.nukoapps.fyi/zhuyin-table/">
+<link rel="stylesheet" href="../assets/tool.css">
+<style>.sy{display:flex;flex-wrap:wrap;gap:6px}.sy button{min-width:64px;padding:4px 8px;line-height:1.35}.sy b{display:block;font-family:var(--f-zh);font-size:18px;font-weight:500}.sy small{color:var(--muted)}
+#out{font-size:22px;min-height:1.8em;font-family:var(--f-zh);word-break:break-word}#qz{font-family:var(--f-zh);font-size:44px;text-align:center;line-height:1.4}#ans{justify-content:center}#ans button{min-width:92px;font-size:17px}#ans .ok{background:var(--jade);color:var(--paper)}#ans .ng{opacity:.45;text-decoration:line-through}td .zh{font-size:19px}</style>
+</head>
+<body>
+<div class="wrap">
+<p class="crumb"><a href="../">NukoApps Tools</a> › 注音一覧と変換</p>
+<h1>注音（ボポモフォ）一覧表とピンイン変換</h1>
+<p class="lead">注音とピンインを相互に変換できます。その下に、37文字の一覧、音節の対応表、覚えるためのクイズがあります。</p>
+
+<div class="box">
+  <h2 style="margin-top:0">注音 ⇔ ピンイン変換</h2>
+  <textarea id="in" spellcheck="false" aria-label="ピンインか注音" placeholder="ni3 hao3 / nǐ hǎo / ㄋㄧˇ ㄏㄠˇ"></textarea>
+  <div id="out" aria-live="polite"></div>
+  <div class="row"><button type="button" class="main" id="copy">結果をコピー</button><button type="button" id="sw">結果を入力に戻す</button></div>
+  <p class="note">音節ごとに空白で区切って入力してください。声調は ni3 のような数字でも、nǐ のような記号でもかまいません（軽声は5か、何も付けない）。ü は v でも入力できます。漢字から読みを出したいときは<a href="../chinese-ruby/">注音リーダー</a>を使ってください。</p>
+</div>
+
+<h2>注音37文字の一覧</h2>
+<h3>声母（子音）21文字</h3>
+<div class="scroll"><table>
+<tr><th>唇の音</th><td><span class="zh">ㄅ</span> b</td><td><span class="zh">ㄆ</span> p</td><td><span class="zh">ㄇ</span> m</td><td><span class="zh">ㄈ</span> f</td></tr>
+<tr><th>舌先の音</th><td><span class="zh">ㄉ</span> d</td><td><span class="zh">ㄊ</span> t</td><td><span class="zh">ㄋ</span> n</td><td><span class="zh">ㄌ</span> l</td></tr>
+<tr><th>舌の奥の音</th><td><span class="zh">ㄍ</span> g</td><td><span class="zh">ㄎ</span> k</td><td><span class="zh">ㄏ</span> h</td><td></td></tr>
+<tr><th>舌面の音</th><td><span class="zh">ㄐ</span> j</td><td><span class="zh">ㄑ</span> q</td><td><span class="zh">ㄒ</span> x</td><td></td></tr>
+<tr><th>そり舌の音</th><td><span class="zh">ㄓ</span> zh</td><td><span class="zh">ㄔ</span> ch</td><td><span class="zh">ㄕ</span> sh</td><td><span class="zh">ㄖ</span> r</td></tr>
+<tr><th>舌歯の音</th><td><span class="zh">ㄗ</span> z</td><td><span class="zh">ㄘ</span> c</td><td><span class="zh">ㄙ</span> s</td><td></td></tr>
+</table></div>
+<h3>韻母（母音）16文字</h3>
+<div class="scroll"><table>
+<tr><th>介音にもなる母音</th><td><span class="zh">ㄧ</span> i</td><td><span class="zh">ㄨ</span> u</td><td><span class="zh">ㄩ</span> ü</td><td></td></tr>
+<tr><th>単母音</th><td><span class="zh">ㄚ</span> a</td><td><span class="zh">ㄛ</span> o</td><td><span class="zh">ㄜ</span> e</td><td><span class="zh">ㄝ</span> ê</td></tr>
+<tr><th>二重母音</th><td><span class="zh">ㄞ</span> ai</td><td><span class="zh">ㄟ</span> ei</td><td><span class="zh">ㄠ</span> ao</td><td><span class="zh">ㄡ</span> ou</td></tr>
+<tr><th>鼻音で終わる</th><td><span class="zh">ㄢ</span> an</td><td><span class="zh">ㄣ</span> en</td><td><span class="zh">ㄤ</span> ang</td><td><span class="zh">ㄥ</span> eng</td></tr>
+<tr><th>巻舌</th><td><span class="zh">ㄦ</span> er</td><td></td><td></td><td></td></tr>
+</table></div>
+<h3>声調の書き方</h3>
+<div class="scroll"><table>
+<tr><th></th><th>第1声</th><th>第2声</th><th>第3声</th><th>第4声</th><th>軽声</th></tr>
+<tr><th>注音</th><td class="zh">ㄇㄚ</td><td class="zh">ㄇㄚˊ</td><td class="zh">ㄇㄚˇ</td><td class="zh">ㄇㄚˋ</td><td class="zh">˙ㄇㄚ</td></tr>
+<tr><th>ピンイン</th><td>mā</td><td>má</td><td>mǎ</td><td>mà</td><td>ma</td></tr>
+</table></div>
+<p>ピンインでは「記号なし」が軽声ですが、注音では「記号なし」が第1声です。ピンインから入った人がいちばん間違えやすいところです。</p>
+
+<h2>4択クイズ</h2>
+<div class="box">
+  <div id="qz" aria-live="polite"></div>
+  <div class="row" id="ans"></div>
+  <p class="note" id="score" style="text-align:center"></p>
+  <div class="row" style="justify-content:center"><button type="button" data-lv="1" aria-pressed="true">1文字ずつ</button><button type="button" data-lv="2" aria-pressed="false">音節</button></div>
+</div>
+
+<h2>ピンインと対応がずれるところ</h2>
+<p>注音とピンインは同じ音を表すので、基本は1文字ずつ置き換えられます。ただしピンインには綴りを短くする規則があり、そこだけ見た目がずれます。</p>
+<table>
+<tr><th>ピンイン</th><th>注音</th><th>理由</th></tr>
+<tr><td>zhi chi shi ri zi ci si</td><td class="zh">ㄓ ㄔ ㄕ ㄖ ㄗ ㄘ ㄙ</td><td>この i は「イ」の音ではないので、注音では子音だけを書きます。</td></tr>
+<tr><td>ju qu xu</td><td class="zh">ㄐㄩ ㄑㄩ ㄒㄩ</td><td>j q x の後の u は実際には ü です。注音では ㄨ ではなく ㄩ を書きます。</td></tr>
+<tr><td>liu / gui / lun</td><td class="zh">ㄌㄧㄡ / ㄍㄨㄟ / ㄌㄨㄣ</td><td>ピンインは iou・uei・uen の真ん中を省きます。注音は省きません。</td></tr>
+<tr><td>yan / wang / yue</td><td class="zh">ㄧㄢ / ㄨㄤ / ㄩㄝ</td><td>子音がないとき、ピンインは y や w を補います。注音は母音をそのまま書きます。</td></tr>
+<tr><td>bing / dong / xiong</td><td class="zh">ㄅㄧㄥ / ㄉㄨㄥ / ㄒㄩㄥ</td><td>ing・ong・iong は、注音ではどれも ㄥ で終わります。</td></tr>
+</table>
+
+<h2>音節の対応表</h2>
+<p>普段使う音節を、間に入る母音（介音）で分けて並べました。押すと上の変換欄に入ります。</p>
+<div id="tbl"></div>
+
+<h2>覚える順番のおすすめ</h2>
+<ol>
+<li><b>ピンインと同じ並びの子音から。</b>ㄅㄆㄇㄈ・ㄉㄊㄋㄌ・ㄍㄎㄏは、ピンインの b p m f・d t n l・g k h と同じ順番です。</li>
+<li><b>形の似た字を並べて覚える。</b>ㄅとㄎ、ㄋとㄌ、ㄢとㄤとㄞ、ㄛとㄜ、ㄕとㄗは取り違えやすい組です。</li>
+<li><b>知っている単語で読む。</b>你好 ㄋㄧˇ ㄏㄠˇ、台灣 ㄊㄞˊ ㄨㄢ、謝謝 ㄒㄧㄝˋ ˙ㄒㄧㄝ のように、音を知っている語なら記号に集中できます。</li>
+<li><b>縦書きに慣れる。</b>台湾の子ども向けの本では、漢字の右に注音が縦に並びます。<a href="../chinese-ruby/">注音リーダー</a>の注音表示は同じ並びなので、好きな文章で練習できます。</li>
+</ol>
+
+<h2>注音はどこで使われているか</h2>
+<p>注音は台湾の小学校で最初に習う発音記号で、児童書のルビや辞書の見出し、スマートフォンやパソコンの文字入力に使われています。旅行者が街なかで見かける機会は多くありませんが、台湾の教材や絵本を読むなら、覚えておくと漢字の読みを自分で確かめられるようになります。</p>
+<p>なお、台湾と大陸では標準の読みが違う語があります。詳しくは<a href="../taiwan-readings/">読みが違う69語の対照表</a>をご覧ください。</p>
+<footer>
+  <a href="../">NukoApps Tools</a>
+  <a href="https://nukoapps.fyi/guides/">解説記事</a>
+  <a href="https://nukoapps.fyi/about/">運営者情報</a>
+  <a href="../privacy">プライバシーポリシー</a>
+  <a href="mailto:contact@nukoapps.fyi">お問い合わせ</a>
+</footer>
+</div>
+<script src="../assets/zhuyin.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},Z=window.Zhuyin,inp=$('in'),out=$('out');
+  function conv(t){
+    return t.split(/(\s+)/).map(function(w){
+      if(!w.trim())return w;
+      if(/[\u3105-\u312f]/.test(w))return Z.toPinyin(w)||w+'(?)';
+      var m=/^([^A-Za-z\u00c0-\u024f]*)(.*?)([^A-Za-z\u00c0-\u024f0-9:]*)$/.exec(w.normalize('NFC'));
+      if(!m[2])return w;
+      return m[1]+(Z.toZhuyin(m[2])||m[2]+'(?)')+m[3];
+    }).join('');
+  }
+  function run(){out.textContent=conv(inp.value)}
+  inp.oninput=run;inp.value='ni3 hao3';run();
+  $('sw').onclick=function(){inp.value=out.textContent;run()};
+  $('copy').onclick=function(){var b=this;navigator.clipboard.writeText(out.textContent).then(function(){b.textContent='コピーしました'},function(){b.textContent='コピーできませんでした'}).then(function(){setTimeout(function(){b.textContent='結果をコピー'},1500)})};
+  var G=[['介音なし',/^[^ㄧㄨㄩ]+$/],['ㄧ が入る',/ㄧ/],['ㄨ が入る',/ㄨ/],['ㄩ が入る',/ㄩ/]];
+  G.forEach(function(g){
+    var d=document.createElement('details'),s=document.createElement('summary'),b=document.createElement('div');b.className='sy';
+    var l=Z.list.filter(function(p){return Z.P2Z[p]&&g[1].test(Z.P2Z[p])});
+    s.textContent=g[0]+'（'+l.length+'音節）';d.appendChild(s);d.appendChild(b);d.style.margin='8px 0';if(g===G[3])d.open=true;
+    l.forEach(function(p){var x=document.createElement('button'),z=document.createElement('b'),y=document.createElement('small');x.type='button';z.textContent=Z.P2Z[p];y.textContent=p;x.appendChild(z);x.appendChild(y);x.onclick=function(){inp.value=p+'1';run();inp.scrollIntoView({block:'center'})};b.appendChild(x)});
+    $('tbl').appendChild(d);
+  });
+  var ONE={'ㄅ':'b','ㄆ':'p','ㄇ':'m','ㄈ':'f','ㄉ':'d','ㄊ':'t','ㄋ':'n','ㄌ':'l','ㄍ':'g','ㄎ':'k','ㄏ':'h','ㄐ':'j','ㄑ':'q','ㄒ':'x','ㄓ':'zh','ㄔ':'ch','ㄕ':'sh','ㄖ':'r','ㄗ':'z','ㄘ':'c','ㄙ':'s','ㄧ':'i','ㄨ':'u','ㄩ':'ü','ㄚ':'a','ㄛ':'o','ㄜ':'e','ㄝ':'ê','ㄞ':'ai','ㄟ':'ei','ㄠ':'ao','ㄡ':'ou','ㄢ':'an','ㄣ':'en','ㄤ':'ang','ㄥ':'eng','ㄦ':'er'};
+  var lv=1,right=0,total=0,last='';
+  function pick(a){return a[Math.floor(Math.random()*a.length)]}
+  function next(){
+    var map=lv===1?ONE:Z.Z2P,keys=Object.keys(map),k;do{k=pick(keys)}while(k===last);last=k;
+    var pool;
+    if(lv===1){var i=keys.indexOf(k);pool=keys.filter(function(x,j){return x!==k&&(j<21)===(i<21)})}
+    else{pool=keys.filter(function(x){return x!==k&&(x[0]===k[0]||x.slice(1)===k.slice(1))});if(pool.length<3)pool=keys.filter(function(x){return x!==k})}
+    var o=[k];while(o.length<4){var c=pick(pool);if(o.indexOf(c)<0)o.push(c)}
+    o.sort(function(){return Math.random()-.5});
+    $('qz').textContent=k;$('ans').textContent='';var first=true;
+    o.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=map[x];b.onclick=function(){
+      if(x===k){if(first)right++;total++;b.className='ok';[].forEach.call($('ans').children,function(e){e.disabled=true});$('score').textContent=total+'問中 '+right+'問正解（1回で当てた数）';setTimeout(next,700)}
+      else{first=false;b.className='ng';b.disabled=true}};$('ans').appendChild(b)});
+  }
+  [].forEach.call(document.querySelectorAll('[data-lv]'),function(b,_,a){b.onclick=function(){lv=+b.dataset.lv;right=total=0;$('score').textContent='';[].forEach.call(a,function(x){x.setAttribute('aria-pressed',x===b)});next()}});
+  next();
+})();
+</script>
+</body>
+</html>
